@@ -30,6 +30,11 @@ import (
 	"github.com/muhammad-ismail786/robotinn/backend/internal/platform/config"
 	"github.com/muhammad-ismail786/robotinn/backend/internal/platform/database"
 	"github.com/muhammad-ismail786/robotinn/backend/internal/platform/httpserver"
+
+	trackingapplication "github.com/muhammad-ismail786/robotinn/backend/internal/modules/tracking/application"
+	trackingpostgres "github.com/muhammad-ismail786/robotinn/backend/internal/modules/tracking/infrastructure/postgres"
+	trackinghttp "github.com/muhammad-ismail786/robotinn/backend/internal/modules/tracking/transport/http"
+	trackingws "github.com/muhammad-ismail786/robotinn/backend/internal/modules/tracking/transport/ws"
 )
 
 func main() {
@@ -68,6 +73,23 @@ func main() {
 	orderHandler := ordershttp.NewOrderHandler(
 		orderService,
 		riderService,
+	)
+	locationRepo := trackingpostgres.NewRiderLocationRepository(db)
+
+	locationService := trackingapplication.NewLocationService(
+		locationRepo,
+	)
+
+	locationHandler := trackinghttp.NewLocationHandler(
+		locationService,
+		riderService,
+	)
+	locationHub := trackingws.NewHub()
+	locationWSHandler := trackingws.NewLocationHandler(
+		locationHub,
+		riderService,
+		locationService,
+		orderService,
 	)
 
 	registerUseCase := application.NewRegisterUseCase(
@@ -185,6 +207,9 @@ func main() {
 	protected.GET("/rider", riderHandler.GetRider)
 	protected.PUT("/rider", riderHandler.UpdateRider)
 	protected.PUT("/rider/status", riderHandler.UpdateRiderStatus)
+	protected.POST("/rider/location", locationHandler.UpdateRiderLocation)
+	protected.GET("/tracking/ws", locationWSHandler.Connect)
+	protected.GET("/tracking/customer/ws", locationWSHandler.ConnectCustomer)
 
 	server.Router().GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
