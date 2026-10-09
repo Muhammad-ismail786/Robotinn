@@ -208,6 +208,7 @@ func main() {
 	protected.PUT("/rider", riderHandler.UpdateRider)
 	protected.PUT("/rider/status", riderHandler.UpdateRiderStatus)
 	protected.POST("/rider/location", locationHandler.UpdateRiderLocation)
+	// tracking route
 	protected.GET("/tracking/ws", locationWSHandler.Connect)
 	protected.GET("/tracking/customer/ws", locationWSHandler.ConnectCustomer)
 

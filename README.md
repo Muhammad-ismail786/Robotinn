@@ -173,6 +173,45 @@ orders/
 ---
 
 # Implemented Features
+### Rider Live Location Tracking (WebSockets)
+
+Implemented the initial real-time rider location tracking flow using WebSockets.
+
+**Features**
+
+* Established a WebSocket connection for riders to send location updates.
+* Established a separate WebSocket connection for customers to receive rider location updates for a specific order.
+* Used JWT Bearer access tokens to authenticate rider and customer connections.
+* Broadcast rider location messages to the customer tracking connection.
+* Included latitude, longitude, order ID, rider ID, and message type in location updates.
+
+**WebSocket Endpoints**
+
+| Purpose                    | Endpoint                                                              |
+| -------------------------- | --------------------------------------------------------------------- |
+| Rider sends location       | `ws://localhost:8080/api/v1/tracking/ws`                              |
+| Customer receives location | `ws://localhost:8080/api/v1/tracking/customer/ws?order_id={order_id}` |
+
+**Location Message Example**
+
+```json
+{
+  "type": "rider_location",
+  "latitude": 33.7,
+  "longitude": 73.06,
+  "order_id": "34b3d9b4-8c02-47b6-84a5-fbd69a41dcb9",
+  "rider_id": "c7d9222a-ceab-4357-93bb-b8f95261b560"
+}
+```
+
+**Verification**
+
+* Tested rider and customer WebSocket connections using Postman.
+* Verified that the customer connection received the rider location message for the specified order.
+* Used separate access tokens for the rider and customer accounts.
+
+**Current Scope:** Backend WebSocket location messaging has been tested successfully. Automatic GPS collection from the rider's device and live marker updates on the customer's mobile map remain separate integration tasks.
+
 
 ## Authentication
 
@@ -441,6 +480,12 @@ POST /api/v1/rider
 GET  /api/v1/rider
 PUT  /api/v1/rider
 PUT  /api/v1/rider/status
+POST /rider/location
+
+## Tracking Routes
+```text
+GET /tracking/ws
+GET /tracking/customer/ws
 ```
 
 ## Rider Orders
@@ -466,6 +511,7 @@ Current database migrations include:
 000005_create_orders
 000006_create_riders
 000007_add_rider_to_orders
+000008_create_rider_locations
 ```
 
 Current core entities include:
